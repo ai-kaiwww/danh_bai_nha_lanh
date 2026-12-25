@@ -6,7 +6,7 @@
 <title>Xì dách nhà Lành</title>
 <meta name="claude:search" content="Game bài Xì dách 3D chơi chung trên trình duyệt. Mỗi người chọn một nhân vật, bước vào một shop quần áo rồi ngồi chiếu dưới đất chơi cùng bạn bè thật hoặc người máy: đặt cược bằng tiền ảo, kéo bài, dằn bài, ăn bánh, uống nước, xin xem bài và chat. Kéo chuột để xoay cảnh, đứng dậy đi dạo trong tiệm. Giống blackjack kiểu Việt Nam với xì bàn, xì dách và ngũ linh.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 
 :root{color-scheme:dark;--bg:#2a1520;--panel:#3b1e2c;--ink:#fbf1f4;--mut:#d9b8c4;--acc:#ffcf5a;--pink:#ff7aa8;--good:#7ee2a8;--bad:#ff7070}
@@ -39,7 +39,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 190px);margin:0 auto;border-radius:16px;overflow:hidden;background:#1a0e13;box-shadow:0 20px 60px #0009,0 0 0 2px #ffffff14;container-type:inline-size;user-select:none;-webkit-user-select:none}
 @supports (max-height:1svh){.stage{width:min(100%,calc((100svh - 190px)*16/9))}}
 canvas{display:block;width:100%;height:100%;touch-action:manipulation}
-.hud{position:absolute;left:1.2cqw;top:1.2cqw;display:flex;gap:1cqw;align-items:center;background:#1a0b12c4;backdrop-filter:blur(4px);border-radius:2cqw;padding:.6cqw 1.4cqw .6cqw .6cqw;font-size:clamp(12px,1.5cqw,18px)}
+.tag,.bub{left:0;top:0;will-change:translate}
+.hud{position:absolute;left:1.2cqw;top:1.2cqw;display:flex;gap:1cqw;align-items:center;background:#1a0b12c4;border-radius:2cqw;padding:.6cqw 1.4cqw .6cqw .6cqw;font-size:clamp(12px,1.5cqw,18px)}
 .hud img{width:4.6cqw;height:4.6cqw;min-width:34px;min-height:34px;border-radius:50%;object-fit:cover}
 .hud b{font:800 clamp(14px,2cqw,24px) "Baloo 2",sans-serif;color:var(--acc);display:block;line-height:1}
 .hud span{color:var(--mut);font-size:.85em}
@@ -54,7 +55,7 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .bub::after{content:"";position:absolute;left:50%;bottom:-.9cqw;border:.9cqw solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
 .bub.me{left:16%!important;top:64%!important}
 @keyframes pop{from{transform:translate(-50%,calc(-100% - 2.6cqw)) scale(.7);opacity:0}}
-.fcam{position:absolute;border:.35cqw solid var(--acc);border-radius:1cqw;pointer-events:none;box-shadow:0 8px 24px #0008}
+.fcam{position:absolute;border:.35cqw solid var(--acc);border-radius:.15cqw;pointer-events:none;box-shadow:0 8px 24px #0008}
 .fcam span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000c);padding:1.4cqw .6cqw .5cqw;text-align:center;font:800 clamp(13px,1.9cqw,24px) "Baloo 2",sans-serif}
 .hand{position:absolute;left:1.4cqw;bottom:1.4cqw;display:flex;flex-direction:column;gap:.5cqw;align-items:flex-start;max-width:52cqw}
 .hand .cards{display:flex;gap:.6cqw}
@@ -126,7 +127,7 @@ details.rules li{margin:3px 0}
 .away p{margin:0 0 1.2cqw;font-size:clamp(14px,1.8cqw,20px)}
 .stage{cursor:grab}.stage:active{cursor:grabbing}
 /* thanh điều khiển, chat: kính mờ, nổi khối */
-.bar,.chat,.guide,details.rules{background:linear-gradient(180deg,#43233399,#24111bcc);border:1px solid #ffffff1a;box-shadow:0 12px 30px #0007,inset 0 1px #ffffff22;backdrop-filter:blur(8px)}
+.bar,.chat,.guide,details.rules{background:linear-gradient(180deg,#43233399,#24111bcc);border:1px solid #ffffff1a;box-shadow:0 12px 30px #0007,inset 0 1px #ffffff22}
 .btn{background:linear-gradient(180deg,#ffffff2e,#ffffff0d);border:1px solid #ffffff24;box-shadow:0 3px 0 #0005,inset 0 1px #ffffff30;transition:transform .08s,filter .15s}
 .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0005}
 .btn.pri{background:linear-gradient(180deg,#ffe49a,#ffbd2e);color:#2a1520;border-color:#fff3}
@@ -218,6 +219,21 @@ details.rules{background:linear-gradient(180deg,#24161ae6,#160d10e6)}
 .tag:hover i,.tag.open i{display:block!important;margin-top:.25cqw;background:#1a0b12e6;color:#fff!important;text-shadow:none;border-radius:.8cqw;padding:.25cqw .8cqw;font-weight:500}
 .tag.dealer b::after{content:none!important}
 
+/* chuyển động: chỉ dùng transform và opacity cho nhẹ máy */
+.pc{animation:deal .38s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes deal{from{transform:translate(60%,-90%) rotate(38deg) scale(.7);opacity:0}}
+.hand .cards .pc{transition:translate .15s}.hand .cards .pc:hover{translate:0 -.8cqw}
+.hud .gain{position:absolute;left:60%;top:100%;font:800 clamp(16px,2.2cqw,28px) "Baloo 2",sans-serif;white-space:nowrap;text-shadow:0 2px 6px #000;pointer-events:none;animation:gain 1.6s ease-out forwards}
+.gain.up{color:var(--good)}.gain.down{color:var(--bad)}
+@keyframes gain{0%{transform:translateY(20%) scale(.6);opacity:0}18%{transform:translateY(0) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(70%);opacity:0}}
+#gTurn .btn,#gBet .btn.pri{position:relative}
+#gTurn .btn::after,#gBet .btn.pri::after{content:"";position:absolute;inset:-3px;border-radius:14px;box-shadow:0 0 16px 3px #ffd36bcc;opacity:0;pointer-events:none;animation:ready .8s ease-in-out infinite alternate}
+@keyframes ready{to{opacity:1}}
+.cd{display:inline-block}.cd.hurry{color:var(--bad);animation:hurry .5s ease-in-out infinite alternate}
+@keyframes hurry{to{transform:scale(1.18)}}
+.fcam{animation:fcam .22s ease-out}
+@keyframes fcam{from{transform:scale(.92);opacity:0}}
+
 </style>
 </head>
 <body>
@@ -302,8 +318,8 @@ details.rules{background:linear-gradient(180deg,#24161ae6,#160d10e6)}
   </section>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script src="three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -5256,7 +5272,7 @@ function makeEngine(CHARS, CH, io) {
     D.note = lab; pub(); await sleep(1100);
     G.ph = 'settle'; G.tu = -1; pub();
     for (const i of ORDER) if (!G.seats[i].done) await settleSeat(i);
-    endRound();
+    return endRound();
   }
   async function settleSeat(i) {
     const s = G.seats[i], D = G.seats[DS]; if (s.done || s.out) return;
@@ -5468,13 +5484,19 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   const ease = k => k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  // đèn không chiếu tới điểm đang vẽ thì bỏ qua phần tính nặng: hình y hệt, nhẹ hơn nhiều lần
+  if (!/directLight\.visible \) \{ RE_Direct/.test(T.ShaderChunk.lights_fragment_begin)) T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\( directLight, geometry, material, reflectedLight \);/g, 'if ( directLight.visible ) { RE_Direct( directLight, geometry, material, reflectedLight ); }');
+  const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
   let renderer;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+  const GL2 = !!(window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')); // có WebGL2 thì vẽ qua khung phụ (khử răng cưa, toả sáng, chỉnh màu)
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: !GL2, powerPreference: 'high-performance' }); }
   catch (e) { renderer = new T.WebGLRenderer({ canvas, antialias: false }); }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const basePx = () => Math.min(window.devicePixelRatio || 1, 1.75);
+  renderer.setPixelRatio(basePx());
+  renderer.debug.checkShaderErrors = false; // khỏi đứng chờ biên dịch từng shader
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = window.__EXPO || 0.66;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 
   const scene = new T.Scene();
   scene.background = new T.Color('#2b1d22');
@@ -5524,18 +5546,22 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     g.fillStyle = '#c6d3c9'; for (let i = 0; i <= 4; i++) { g.fillRect(i * 256 - 2, 0, 4, 1024); g.fillRect(0, i * 256 - 2, 1024, 4); }
     return c;
   }
-  function matTexture() { // chiếu cói in hoa văn
-    const c = mkCanvas(1024, 1024), g = c.getContext('2d');
-    g.fillStyle = '#c9a463'; g.fillRect(0, 0, 1024, 1024);
-    for (let y = 0; y < 1024; y += 4) { g.fillStyle = y % 8 ? 'rgba(120,80,30,.16)' : 'rgba(255,240,200,.14)'; g.fillRect(0, y, 1024, 2); }
-    g.strokeStyle = '#a3262f'; g.lineWidth = 26; g.strokeRect(40, 40, 944, 944);
-    g.strokeStyle = '#2f6b3a'; g.lineWidth = 10; g.strokeRect(84, 84, 856, 856);
-    g.fillStyle = '#a3262f';
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
-      if ((i + j) % 2) continue; const x = 190 + i * 160, y = 190 + j * 160;
-      g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-34, -34, 68, 68); g.fillStyle = '#e9c46a'; g.fillRect(-14, -14, 28, 28); g.fillStyle = '#a3262f'; g.restore();
-    }
-    g.fillStyle = '#2f6b3a'; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.beginPath(); g.arc(512 + Math.cos(a) * 300, 512 + Math.sin(a) * 300, 12, 0, 7); g.fill(); }
+  function matTexture() { // chiếu cói: sợi đan, viền đỏ xanh, hoa sen giữa
+    const c = mkCanvas(1024, 1024), g = c.getContext('2d'), TAU = Math.PI * 2;
+    g.fillStyle = '#d3ad68'; g.fillRect(0, 0, 1024, 1024);
+    const band = (o, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.strokeRect(o, o, 1024 - 2 * o, 1024 - 2 * o); };
+    band(18, 36, '#8f1f2c'); band(48, 8, '#e9c46a'); band(74, 22, '#1f6a4c'); band(96, 6, '#e9c46a');
+    const dia = (x, y, r, a, b2) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = a; g.fillRect(-r, -r, 2 * r, 2 * r); g.fillStyle = b2; g.fillRect(-r * 0.45, -r * 0.45, r * 0.9, r * 0.9); g.restore(); };
+    for (let i = 0; i < 13; i++) { const t = 142 + i * 61.7; for (const [x, y] of [[t, 142], [t, 882], [142, t], [882, t]]) dia(x, y, i % 2 ? 10 : 16, i % 2 ? '#1f6a4c' : '#a3262f', '#f0d38a'); }
+    g.translate(512, 512); g.globalAlpha = 0.62;
+    const petals = (n, r0, r1, w, col, line, off = 0) => { for (let i = 0; i < n; i++) { g.save(); g.rotate((i + off) / n * TAU); g.beginPath(); g.moveTo(0, -r0); g.quadraticCurveTo(w, -(r0 + r1) / 2, 0, -r1); g.quadraticCurveTo(-w, -(r0 + r1) / 2, 0, -r0); g.fillStyle = col; g.fill(); g.strokeStyle = line; g.lineWidth = 4; g.stroke(); g.restore(); } };
+    g.strokeStyle = '#1f6a4c'; g.lineWidth = 7; for (const r of [312, 296]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+    petals(16, 170, 284, 40, '#1f6a4c', '#e9c46a', 0.5); petals(16, 120, 262, 44, '#a3262f', '#f0d38a'); petals(8, 40, 160, 48, '#d9657a', '#f7e2b0');
+    g.fillStyle = '#e9c46a'; g.beginPath(); g.arc(0, 0, 46, 0, TAU); g.fill(); g.fillStyle = '#8f1f2c'; for (let i = 0; i < 8; i++) { g.beginPath(); g.arc(Math.cos(i / 8 * TAU) * 26, Math.sin(i / 8 * TAU) * 26, 5, 0, TAU); g.fill(); }
+    g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let y = 0; y < 1024; y += 4) { g.fillStyle = y % 8 ? 'rgba(70,40,10,.13)' : 'rgba(255,240,205,.12)'; g.fillRect(0, y, 1024, 2); }
+    for (let x = 0; x < 1024; x += 16) { g.fillStyle = 'rgba(60,35,10,.10)'; g.fillRect(x, 0, 2, 1024); }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,245,215,.10)' : 'rgba(70,40,10,.10)'; g.fillRect(Math.random() * 1024, (Math.random() * 256 | 0) * 4, 20 + Math.random() * 60, 3); }
     return c;
   }
   function signTexture() {
@@ -5594,9 +5620,9 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     return texOf(cv);
   })();
   const edgeM = std('#f2efe6', 0.6), backM = std('#ffffff', 0.45, { map: backTex });
+  const cardG = new T.BoxGeometry(CARD_W, 0.0025, CARD_H), cardMats = {};
   function cardMesh(c) {
-    const faceM = std('#ffffff', 0.42, { map: cardTex(c) });
-    const m = new T.Mesh(new T.BoxGeometry(CARD_W, 0.0025, CARD_H), [edgeM, edgeM, faceM, backM, edgeM, edgeM]);
+    const m = new T.Mesh(cardG, cardMats[c.r + c.s] || (cardMats[c.r + c.s] = [edgeM, edgeM, std('#ffffff', 0.42, { map: cardTex(c) }), backM, edgeM, edgeM]));
     m.castShadow = true;
     const g = new T.Group(); g.add(m); return g;
   }
@@ -6187,19 +6213,23 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   shaft.rotation.x = -Math.PI / 2;
 
   /* ---------- chiếu ngồi bài ---------- */
+  const matC = matTexture(), matT = texOf(matC), mat = add(new T.Mesh(new T.PlaneGeometry(1, 1), std('#ffffff', 0.82, { map: matT, bumpMap: texOf(matC, false), bumpScale: 0.004, envMapIntensity: 0.5 })), [0, 0.0014, 0]); mat.rotation.x = -Math.PI / 2; mat.receiveShadow = true;
+  const fitMat = () => mat.scale.setScalar(2 * (SR + 0.62)); fitMat(); // đông người thì trải chiếu rộng ra
   const plate = add(cyl(0.13, 0.1, 0.015, std('#ffffff', 0.2), 32), [0, TOPY + 0.008, 0]); plate.castShadow = true;
   const cakeM = [std('#f2c46d', 0.7), std('#fff1e0', 0.6), std('#d4475f', 0.5)];
-  function cakeMesh() { const g = new T.Group(); g.add(box(0.06, 0.035, 0.06, cakeM[0])); const c = box(0.062, 0.012, 0.062, cakeM[1]); c.position.y = 0.023; g.add(c); const s = sph(0.011, cakeM[2], 8, 6); s.position.y = 0.034; g.add(s); g.traverse(o => o.isMesh && (o.castShadow = true)); return g; }
+  const cakeG = [new T.BoxGeometry(0.06, 0.035, 0.06), new T.BoxGeometry(0.062, 0.012, 0.062), new T.SphereGeometry(0.011, 8, 6)];
+  function cakeMesh() { const g = new T.Group(); g.add(new T.Mesh(cakeG[0], cakeM[0])); const c = new T.Mesh(cakeG[1], cakeM[1]); c.position.y = 0.023; g.add(c); const s = new T.Mesh(cakeG[2], cakeM[2]); s.position.y = 0.034; g.add(s); g.traverse(o => o.isMesh && (o.castShadow = true)); return g; }
   const cakes = [];
   function refillCakes() { for (const c of cakes) scene.remove(c); cakes.length = 0; for (let i = 0; i < 7; i++) { const c = cakeMesh(); const a = i * 0.9; c.position.set(Math.sin(a) * (i ? 0.075 : 0), TOPY + 0.034, Math.cos(a) * (i ? 0.075 : 0)); c.rotation.y = a; scene.add(c); cakes.push(c); } }
   refillCakes();
   const cupGlass = new T.MeshStandardMaterial({ color: lin('#e8f4fa'), roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false });
   const waterM = new T.MeshStandardMaterial({ color: lin('#9fd6ea'), roughness: 0.1, transparent: true, opacity: 0.6, depthWrite: false });
-  function cupMesh() { const g = new T.Group(); const gl = cyl(0.032, 0.026, 0.1, cupGlass, 18, true); gl.position.y = 0.05; g.add(gl); const w = cyl(0.029, 0.025, 0.065, waterM, 18); w.position.y = 0.034; g.add(w); const b = cyl(0.026, 0.026, 0.006, cupGlass, 18); b.position.y = 0.003; g.add(b); return g; }
+  const cupG = [new T.CylinderGeometry(0.032, 0.026, 0.1, 18, 1, true), new T.CylinderGeometry(0.029, 0.025, 0.065, 18), new T.CylinderGeometry(0.026, 0.026, 0.006, 18)];
+  function cupMesh() { const g = new T.Group(); const gl = new T.Mesh(cupG[0], cupGlass); gl.position.y = 0.05; g.add(gl); const w = new T.Mesh(cupG[1], waterM); w.position.y = 0.034; g.add(w); const b = new T.Mesh(cupG[2], cupGlass); b.position.y = 0.003; g.add(b); return g; }
   const cups = [];
   function placeCups() { for (const c of cups) scene.remove(c); cups.length = 0; const r = SR - 0.52, off = NS > 8 ? 0.2 : 0.34; for (let i = 0; i < NS; i++) { const c = cupMesh(), a = seatAng(i); c.position.set(Math.sin(a) * r + Math.cos(a) * off, TOPY, Math.cos(a) * r - Math.sin(a) * off); scene.add(c); cups.push(c); } }
   placeCups();
-  function setSeatCount(n) { n = Math.max(6, Math.min(16, n || 6)); if (n === NS) return; NS = n; SR = n <= 6 ? 1.38 : 1.38 + (n - 6) * 0.055; DEF.dist = n <= 6 ? 3.9 : 3.9 + (n - 6) * 0.12; if (!walkMode) orbit.dist = DEF.dist; placeCups(); }
+  function setSeatCount(n) { n = Math.max(6, Math.min(16, n || 6)); if (n === NS) return; NS = n; SR = n <= 6 ? 1.38 : 1.38 + (n - 6) * 0.055; DEF.dist = n <= 6 ? 3.9 : 3.9 + (n - 6) * 0.12; if (!walkMode) orbit.dist = DEF.dist; placeCups(); fitMat(); }
   // ấm trà, dĩa hạt dưa
   const pot = add(sph(0.075, std('#f3efe6', 0.25), 18, 14), [0.32, TOPY + 0.06, 0.18]); pot.scale.y = 0.85; pot.castShadow = true; PRIM.pot.push(pot);
   { const sp = add(cyl(0.012, 0.018, 0.09, pot.material, 8), [0.4, TOPY + 0.08, 0.18]); sp.rotation.z = -1; PRIM.pot.push(sp); }
@@ -6252,6 +6282,12 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
       ['plastic_crate_01', [[1.6, 0, W - 0.3, 0.1], [1.62, 0.26, W - 0.3, -0.1]], 1],
       ['wooden_display_shelves_01', [[3.7, 0, W - 0.3, Math.PI / 2]], 1],
       ['ornate_mirror_01', [[W - 0.065, 1.2, 1.3, -Math.PI / 2]], 2.4, () => PRIM.mirror.forEach(o => o.visible = false)],
+      // giữa chiếu: tô trái vải, đèn dầu đồng; quầy và phòng khách: lựu, bình gốm (Poly Haven, CC0)
+      ['wooden_bowl_02', [[-0.27, TOPY, -0.05, 0.4], [TVX - 0.3, 0.45, -11.5, 0]], 1.25],
+      ['food_lychee_01', [[-0.3, 0.045, -0.06, 0], [-0.245, 0.045, -0.075, 1.6], [-0.262, 0.046, -0.015, 3], [-0.272, 0.077, -0.05, 4.2]], 0.95],
+      ['food_pomegranate_01', [[TVX - 0.3, 0.475, -11.5, 0.6], [3.98, 0.99, -4.08, 2]], 0.9],
+      ['antique_ceramic_vase_01', [[4.06, 0.99, -3.86, 0], [HX0 + 0.33, 1.32, -10.8, 0]], 0.95],
+      ['brass_diya_lantern', [[0.02, TOPY, 0.25, 0.7]], 0.8, () => { flame.visible = true; }],
       ['throw_pillows_01', [[TVX, 0.42, HZ1 + 0.68, 0]], 0.75],
       ['vintage_suitcase', [[HX0 + 0.33, 2.36, -11.25, Math.PI / 2]], 0.8],
       ['wall_clock', [[2.6, 2.45, -W + 0.07, 0], [TVX, 2.45, HZ1 + 0.07, 0]], 1.4, () => { clock.visible = false; }],
@@ -6278,6 +6314,11 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   })();
 
   /* ---------- nhân vật ---------- */
+  function skinTone(d, i, gain) { // kéo sắc của từng điểm ảnh về phía da tự nhiên ~ (1, 0.78, 0.66), giữ nguyên sáng tối và phần lớn nét môi, mắt
+    const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2], k = l / 0.833, w = 0.62;
+    d[i] = Math.min(255, (d[i] + (k - d[i]) * w) * gain); d[i + 1] = Math.min(255, (d[i + 1] + (k * 0.78 - d[i + 1]) * w) * gain); d[i + 2] = Math.min(255, (d[i + 2] + (k * 0.66 - d[i + 2]) * w) * gain);
+  }
+  const skinLift = l => clamp(Math.pow(150 / Math.max(l, 30), 0.35), 0.85, 1.25);
   function skinFromPhoto(id) {
     const im = IMG[id];
     try {
@@ -6287,6 +6328,7 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
       let r = 0, gg = 0, b = 0, n = 0; for (let i = 0; i < px.length; i += 4) { r += px[i]; gg += px[i + 1]; b += px[i + 2]; n++; }
       r /= n; gg /= n; b /= n;
       if (r < gg || r < 90) return null;
+      const px1 = [r, gg, b]; skinTone(px1, 0, skinLift(0.3 * r + 0.59 * gg + 0.11 * b)); [r, gg, b] = px1;
       const col = new T.Color(); col.setRGB(r / 255, gg / 255, b / 255); col.convertSRGBToLinear(); return col;
     } catch (e) { return null; }
   }
@@ -6340,17 +6382,42 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     const th = cyl(0.009, 0.008, 0.045, skin, 6); th.position.set(0.018, -0.035, s * 0.034); th.rotation.x = s * 0.7; h.add(th);
     return h;
   }
+  // tóc nữ dựng từ từng lọn: rẽ ngôi giữa, ôm theo đầu rồi rủ xuống, ngọn thuôn
+  const strandCache = {};
+  function hairStrands(L) {
+    const k0 = L.toFixed(3); if (strandCache[k0]) return strandCache[k0];
+    const R = 0.14, A0 = 1.1, N = 190, SG = 13, P = [], NN = [], C = [], U = [], I = []; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const at = (o, t, out) => { if (t < 0.46) { const q = t / 0.46; out.set(lerp(o.rx, Math.cos(o.a), q), lerp(1, -0.05, q), lerp(o.side * 0.05, Math.sin(o.a), q)).normalize().multiplyScalar(R * o.k); out.y *= 1.14; out.z *= 0.92; }
+      else { const q = (t - 0.46) / 0.54, r = R * o.k * (1 - 0.17 * q * q), w = Math.sin(q * 5 + o.ph) * 0.007 * q; out.set(Math.cos(o.a) * r - Math.sin(o.a) * w, -0.008 - q * o.len, (Math.sin(o.a) * r + Math.cos(o.a) * w) * 0.92); } return out; };
+    const p = V3(0, 0, 0), q = V3(0, 0, 0), d = V3(0, 0, 0), n = V3(0, 0, 0), x = V3(0, 0, 0);
+    for (let i = 0; i < N; i++) {
+      const a = A0 + (2 * Math.PI - 2 * A0) * ((i + 0.5) / N) + (rnd() - 0.5) * 0.05, f = 1 - Math.abs(a - Math.PI) / (Math.PI - A0), o = { a, side: a < Math.PI ? 1 : -1, rx: 0.62 - 1.15 * f, k: 1.05 + (i * 7 % 5) * 0.011 + rnd() * 0.008, ph: rnd() * 6, len: L * (0.95 + rnd() * 0.09) }, tone = 0.7 + rnd() * 0.6, b = P.length / 3;
+      for (let j = 0; j <= SG; j++) { const t = j / SG; at(o, t, p); at(o, Math.min(1, t + 0.02), q); at(o, Math.max(0, t - 0.02), d); d.subVectors(q, d).normalize(); n.set(p.x, t < 0.46 ? p.y * 0.8 : 0, p.z).normalize(); x.crossVectors(d, n).normalize();
+        const w = 0.0105 * (t < 0.12 ? 0.35 + t * 5.4 : 1) * (t > 0.86 ? 1 - (t - 0.86) / 0.14 * 0.7 : 1);
+        for (const u of [-1, 0, 1]) { P.push(p.x + x.x * w * u + n.x * (u ? 0 : 0.0016), p.y + x.y * w * u + n.y * (u ? 0 : 0.0016), p.z + x.z * w * u + n.z * (u ? 0 : 0.0016)); q.copy(n).addScaledVector(x, u * 0.22).normalize(); NN.push(q.x, q.y, q.z); const v = tone * (u ? 0.92 : 1.05) * (0.8 + 0.4 * t); C.push(v, v, v); U.push((u + 1) / 2, t); }
+        if (j) for (const u of [0, 1]) { const m = b + j * 3 + u, l = m - 3; I.push(l, m, l + 1, l + 1, m, m + 1); } }
+    }
+    const g = new T.BufferGeometry(); for (const [nm, ar, z] of [['position', P, 3], ['normal', NN, 3], ['color', C, 3], ['uv', U, 2]]) g.setAttribute(nm, new T.Float32BufferAttribute(ar, z)); g.setIndex(I); return strandCache[k0] = g;
+  }
+  function hairMat(c, map) {
+    const m = new T.MeshStandardMaterial({ color: lin(c.hair || '#1c140f').multiplyScalar(2.7), roughness: 0.78, metalness: 0, envMapIntensity: 0.12, map, vertexColors: !map, side: T.DoubleSide });
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = 'varying vec3 vHp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHp = position;');
+      sh.fragmentShader = 'varying vec3 vHp;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  reflectedLight.directSpecular *= 0.22;
+  { float y = vHp.y * 9.0 + sin(atan(vHp.z, vHp.x) * 23.0) * 0.09; reflectedLight.directSpecular += reflectedLight.directDiffuse * (exp(-pow((y - 0.72) * 3.4, 2.0)) * 2.2 + exp(-pow((y + 0.75) * 2.2, 2.0)) * 0.5); }`);
+    };
+    m.customProgramCacheKey = () => 'hair-v1'; return m;
+  }
   function buildHair(c, head) {
     const R = 0.14, w = Math.PI * 0.92;
-    const hairM = new T.MeshStandardMaterial({ color: lin(c.hair || '#1a120d'), roughness: 0.42, metalness: 0, map: hairTex(), side: T.DoubleSide });
+    const hairM = hairMat(c, hairTex());
     const hairBack = new T.Mesh(new T.SphereGeometry(R * 1.05, 40, 26, Math.PI + w / 2 + 0.05, 2 * Math.PI - w - 0.1, 0, Math.PI * 0.66), hairM);
     hairBack.scale.set(1, 1.14, 0.92); head.add(hairBack);
     const hairTop = new T.Mesh(new T.SphereGeometry(R * 1.055, 40, 12, 0, Math.PI * 2, 0, Math.PI * 0.17), hairM); hairTop.scale.set(1, 1.14, 0.92); head.add(hairTop);
     if (c.g === 'f') { // tóc dài phủ vai, ôm hai bên mặt
-      const L = (c.hairLen || 0.3) * 0.62;
-      const prof = [[R * 1.08, 0.07], [R * 1.11, -0.01], [R * 1.07, -0.08], [R * 0.99, -0.14], [R * 0.9, -L + 0.03], [R * 0.82, -L], [R * 0.74, -L - 0.008]];
-      const long = new T.Mesh(new T.LatheGeometry(prof.map(([r, y]) => new T.Vector2(r, y)), 40, 2.62, 4.18), hairM); long.scale.set(1, 1, 0.92); long.castShadow = true; head.add(long);
-      const vol = new T.Mesh(new T.SphereGeometry(R * 1.1, 32, 16, Math.PI + w / 2 - 0.15, 2 * Math.PI - w + 0.3, 0, Math.PI * 0.55), hairM); vol.scale.set(1.02, 1.12, 0.95); head.add(vol);
+      hairBack.scale.multiplyScalar(0.985); hairTop.scale.multiplyScalar(0.985);
+      head.add(new T.Mesh(hairStrands((c.hairLen || 0.3) * 0.66), hairMat(c, null)));
     } else { const cap = new T.Mesh(new T.SphereGeometry(R * 1.09, 40, 16, 0, Math.PI * 2, 0, Math.PI * 0.3), hairM); cap.scale.set(1.02, 1.2, 0.95); head.add(cap); const fr = new T.Mesh(new T.SphereGeometry(R * 1.075, 40, 10, Math.PI - w * 0.4, w * 0.8, Math.PI * 0.1, Math.PI * 0.1), hairM); fr.scale.set(1, 1.14, 0.92); head.add(fr); }
     head.traverse(o => { if (o.isMesh) o.castShadow = true; });
   }
@@ -6473,7 +6540,11 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   const FACE_LM = {"cam":[0.2873,0.4765,0.5475,0.367,0.5482,0.7555],"chien":[0.3869,0.4134,0.6823,0.4677,0.4763,0.7809],"hien":[0.1544,0.4165,0.4288,0.441,0.1833,0.7832],"huy":[0.3389,0.5022,0.6405,0.3998,0.5816,0.7507],"khang":[0.3789,0.4156,0.6767,0.4193,0.5233,0.7215],"lanh":[0.3126,0.4312,0.6583,0.4547,0.4456,0.8064],"my":[0.5473,0.4145,0.8119,0.4586,0.6531,0.7459],"quynh":[0.2312,0.4452,0.511,0.3629,0.4124,0.7193],"trung":[0.3072,0.4568,0.5947,0.4222,0.469,0.7439],"tuyen":[0.3224,0.37,0.6637,0.4652,0.3494,0.7545]};
   function rawFaceTex(id) {
     const cv = mkCanvas(512, 512), g = cv.getContext('2d'), t = texOf(cv);
-    const paint = () => { g.clearRect(0, 0, 512, 512); const im = IMG[id]; if (im && im.naturalWidth) { g.filter = 'saturate(1.04) contrast(1.03)'; g.drawImage(im, 0, 0, 512, 512); g.filter = 'none'; } t.needsUpdate = true; };
+    const paint = () => { g.clearRect(0, 0, 512, 512); const im = IMG[id]; if (im && im.naturalWidth) { g.filter = 'saturate(1.04) contrast(1.03)'; g.drawImage(im, 0, 0, 512, 512); g.filter = 'none';
+      try { const sm = [[115, 269, 77, 77], [320, 269, 77, 77], [218, 346, 77, 51]]; let r = 0, q = 0, b = 0, n = 0; const da = g.getImageData(0, 0, 512, 512), d = da.data;
+        for (const [x, y, w, h] of sm) for (let j = y; j < y + h; j += 4) for (let i = x; i < x + w; i += 4) { const o = (j * 512 + i) * 4; if (d[o + 3] < 128) continue; r += d[o]; q += d[o + 1]; b += d[o + 2]; n++; }
+        if (n) { const kg = skinLift((0.3 * r + 0.59 * q + 0.11 * b) / n); for (let i = 0; i < d.length; i += 4) if (d[i + 3]) skinTone(d, i, kg); g.putImageData(da, 0, 0); } } catch (e) {} }
+      t.needsUpdate = true; };
     paint(); const im = IMG[id]; if (im && !im.naturalWidth) im.addEventListener('load', paint);
     return t;
   }
@@ -6490,11 +6561,11 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     const u = { uTop: { value: lin(c.top) }, uBot: { value: lin(c.bottom) }, uSkin: { value: skinCol }, uHair: { value: lin(c.hair || '#1c140f') },
       uFace: { value: hasF ? rawFaceTex(c.id) : null }, uA0: { value: new T.Vector3(...A[0]) }, uA1: { value: new T.Vector3(...A[1]) },
       uHead: { value: new T.Vector4(L.neck.y, (L.eyeR.y + L.eyeL.y) / 2, (L.eyeR.z + L.eyeL.z) / 2, hasF ? 1 : 0) }, uFC: { value: new T.Vector4(fc.x, fc.y, ed * 1.25, em * 2.05) },
-      uZ: { value: new T.Vector4(L.waist.y, L.shoe.y, L.hipW, 0) } };
+      uZ: { value: new T.Vector4(L.waist.y, L.shoe.y, L.hipW, c.g === 'f' || (!c.g && c.hairLen) ? 1 : 0) }, uHw: { value: L.wrist.clone() }, uHd: { value: L.wrist.clone().sub(L.elbow).normalize() } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = 'attribute vec3 aB;\nattribute vec3 aBN;\nvarying vec3 vB;\nvarying vec3 vBN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vB = aB; vBN = aBN;');
-      sh.fragmentShader = 'uniform vec3 uTop;\nuniform vec3 uBot;\nuniform vec3 uSkin;\nuniform vec3 uHair;\nuniform sampler2D uFace;\nuniform vec3 uA0;\nuniform vec3 uA1;\nuniform vec4 uHead;\nuniform vec4 uFC;\nuniform vec4 uZ;\nvarying vec3 vB;\nvarying vec3 vBN;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      sh.fragmentShader = 'uniform vec3 uHw;\nuniform vec3 uHd;\nuniform vec3 uTop;\nuniform vec3 uBot;\nuniform vec3 uSkin;\nuniform vec3 uHair;\nuniform sampler2D uFace;\nuniform vec3 uA0;\nuniform vec3 uA1;\nuniform vec4 uHead;\nuniform vec4 uFC;\nuniform vec4 uZ;\nvarying vec3 vB;\nvarying vec3 vBN;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   { vec3 t = diffuseColor.rgb; float mx = max(t.r, max(t.g, t.b)), mn = min(t.r, min(t.g, t.b)); float sat = (mx - mn) / max(mx, 1e-4); float lum = dot(t, vec3(0.299, 0.587, 0.114));
     float hue = (t.g - t.b) / max(mx - mn, 1e-4);
     float skin = smoothstep(0.22, 0.32, sat) * (1.0 - smoothstep(0.7, 0.8, sat)) * smoothstep(0.05, 0.1, lum) * step(t.b, t.g) * step(t.g, t.r) * smoothstep(0.15, 0.3, hue) * (1.0 - smoothstep(0.85, 1.0, hue));
@@ -6503,7 +6574,10 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     if (y > uHead.x) {
       col = uSkin * clamp(lum / 0.33, 0.6, 1.25);
       float hair = max(smoothstep(uHead.y + 0.05, uHead.y + 0.075, y), (1.0 - smoothstep(uHead.z - 0.075, uHead.z - 0.045, vB.z)) * smoothstep(uHead.y - 0.06, uHead.y - 0.03, y));
-      col = mix(col, uHair * clamp(lum / 0.2, 0.6, 1.7), hair);
+      hair = max(hair, 1.0 - smoothstep(uHead.z - 0.2, uHead.z - 0.185, vB.z - uZ.w * 0.03));
+      float an = atan(vB.x, vB.z - uHead.z + 0.07) * 46.0 + sin(vB.y * 60.0) * 0.6, s0 = fract(sin(floor(an) * 12.9898) * 43758.5453), s1 = fract(sin(floor(an + 1.0) * 12.9898) * 43758.5453);
+      float strand = mix(s0, s1, smoothstep(0.0, 1.0, fract(an))), sheen = exp(-pow((vB.y - uHead.y - 0.085) * 34.0 + strand * 0.9, 2.0));
+      col = mix(col, uHair * clamp(lum / 0.2, 0.6, 1.7) * (0.55 + strand * 0.95) + vec3(0.075, 0.055, 0.04) * sheen * (0.4 + strand), hair);
       if (uHead.w > 0.5) {
         vec2 fu = vec2(dot(uA0, vec3(vB.xy, 1.0)), dot(uA1, vec3(vB.xy, 1.0)));
         vec4 f = texture2D(uFace, vec2(fu.x, 1.0 - fu.y));
@@ -6514,9 +6588,12 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
       }
     } else if (y > uZ.x || (abs(vB.x) > uZ.z && y > 0.55)) col = mix(uTop * sh, uSkin * clamp(lum / 0.33, 0.6, 1.25), skin);
     else if (y > uZ.y) col = mix(uBot * sh, uSkin * clamp(lum / 0.33, 0.6, 1.25), skin);
-    diffuseColor.rgb = col; }`);
+    if (y <= uHead.x) { vec3 hp = vec3(abs(vB.x), vB.yz) - uHw; col = mix(col, uSkin * clamp(lum / 0.33, 0.6, 1.25), smoothstep(-0.012, 0.008, dot(hp, uHd)) * step(length(hp), 0.3)); }
+    float tail = uZ.w * step(y, uHead.x) * smoothstep(uHead.x - 0.24, uHead.x - 0.2, y) * (1.0 - smoothstep(uHead.z - 0.19, uHead.z - 0.17, vB.z)) * max(smoothstep(0.12, 0.2, sat) * step(t.b, t.r), 1.0 - smoothstep(0.12, 0.2, lum));
+    col = mix(col, uHair * clamp(lum / 0.12, 0.7, 2.2), tail);
+    diffuseColor.rgb = col; }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += (diffuseColor.rgb * 0.5 + vec3(0.05, 0.035, 0.025)) * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0) * 0.55;');
     };
-    m.customProgramCacheKey = () => 'scan-v2';
+    m.customProgramCacheKey = () => 'scan-v4';
     return m;
   }
   function prepRig(g, MAP, kind, targetH) {
@@ -6545,7 +6622,7 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     }
     let lm = null;
     if (kind === 'rp') { const k = 1.8 / H, P = n => { const v = wp(n); return V3(v.x * k, (v.y - bb2.min.y) * k, v.z * k); }, mid = (a, b) => a.clone().add(b).multiplyScalar(0.5);
-      lm = { eyeL: P('eye_l_011'), eyeR: P('eye_r_013'), mouth: mid(P('mouth_l_015'), P('mouth_r_016')), neck: P('neck_06'), waist: P('hip_02').add(V3(0, 0.07, 0)), shoe: mid(P('foot_l_076'), P('foot_r_083')).add(V3(0, 0.02, 0)), hipW: Math.abs(P('upperleg_l_074').x) + 0.115 };
+      lm = { eyeL: P('eye_l_011'), eyeR: P('eye_r_013'), mouth: mid(P('mouth_l_015'), P('mouth_r_016')), neck: P('neck_06'), waist: P('hip_02').add(V3(0, 0.07, 0)), wrist: P('hand_l_026'), elbow: P('lowerarm_l_025'), shoe: mid(P('foot_l_076'), P('foot_r_083')).add(V3(0, 0.02, 0)), hipW: Math.abs(P('upperleg_l_074').x) + 0.115 };
       lm.neck.y += 0.02; }
     w.remove(sc);
     let srcMat = null; sc.traverse(o => { if (o.isSkinnedMesh && !srcMat) srcMat = o.material; });
@@ -6814,7 +6891,7 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     for (const id in npcs) { scene.remove(npcs[id].root); delete npcs[id]; }
     const a = npcs.ngoc = mkA(NGOC); a.seat = -1; a.chair = -1; a.root.position.set(NGOC_SPOT[0], 0, NGOC_SPOT[1]); a.yaw = 0; a.base = 'sit'; a.sitK = 1; a.chairH = 0.47; a.chairPose = STUDY; a.root.scale.setScalar(0.97); a.studyT = 4;
   }
-  function stepNpcs(dt) { for (const id in npcs) { const a = npcs[id]; a.studyT -= dt; if (a.studyT < 0 && !a.anim) { a.studyT = 6 + Math.random() * 8; a.anim = { kind: Math.random() < 0.5 ? 'think' : 'nod', t: 0, dur: 2.4 }; } poseActor(a, dt); } }
+  function stepNpcs(dt) { for (const id in npcs) { const a = npcs[id]; a.studyT -= dt; if (a.studyT < 0 && !a.anim) { a.studyT = 6 + Math.random() * 8; a.anim = { kind: Math.random() < 0.5 ? 'think' : 'nod', t: 0, dur: 2.4 }; } const show = !a.G || deepOn && inView(a); if (a.G) a.model.parent.visible = show; if (show) poseActor(a, dt); } }
   function markReady() { if (humansOK) return; humansOK = true; for (const id in actors) actors[id].root.visible = true; for (const id in npcs) npcs[id].root.visible = true; readyRes(); }
   setTimeout(markReady, 30000); // mạng quá chậm thì vẫn cho chơi với người khối
   function loadHuman() {
@@ -6837,10 +6914,17 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     else if (window.fetch) fetch('xbot.glb').then(r => r.ok ? r.arrayBuffer() : null).then(ab => ab ? onAB(ab) : markReady()).catch(markReady); else markReady();
   }
   loadHuman();
+  const newA = c => mkA(c);
+  function freeActor(a) { scene.remove(a.root); setTimeout(() => a.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.isMesh && !o.isSkinnedMesh) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.emissiveMap) m.emissiveMap.dispose(); m.dispose(); }); }), 4000); }
   function setCast(ids, extraIds, me) {
     meId = me || null; walkMode = false; setSeatCount(ids.length);
-    for (const k in actors) { scene.remove(actors[k].root); delete actors[k]; }
+    const old = {}; for (const k in actors) { old[k] = actors[k]; delete actors[k]; }
     for (const k in puppets) delete puppets[k];
+    const mkA = c => { // người vẫn còn trong tiệm thì dùng lại, khỏi dựng lại cả đám mỗi khi có ai vào ra
+      const a = old[c.id]; if (!a) return newA(c); delete old[c.id];
+      if (a.held) { a.R.hand.remove(a.held.obj); a.held.done && a.held.done(); }
+      return Object.assign(a, { held: null, anim: null, base: 'stand', sitK: 0, look: 0, goal: null, follow: null, returning: false, home: null, sitHome: null, wander: 0 });
+    };
     seatIds = ids.slice(); extras = extraIds.slice();
     ids.forEach((id, i) => { if (!id) return; const a = actors[id] = mkA(CH[id]); a.chair = -1; a.chairH = 0; const [x, z] = seatXZ(i); a.root.position.set(x, 0, z); a.yaw = faceYaw(i); a.base = 'sit'; a.sitK = 1; a.seat = i; });
     let si = 0; const spots = EXTRA_SPOTS.concat(MORE_SPOTS);
@@ -6849,6 +6933,7 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
       if (s.length > 3 && !chairBy(s[3])) { placeOnChair(a, s[3]); a.home = null; a.sitHome = s[3]; return; }
       if (s.length > 3) s = EXTRA_SPOTS[si % EXTRA_SPOTS.length];
       a.root.position.set(s[0], 0, s[1]); a.yaw = s[2]; a.base = 'stand'; a.home = s; });
+    for (const k in old) freeActor(old[k]);
     trail.length = 0; setNear(near);
     for (const g of seatCards.flat()) scene.remove(g); seatCards.forEach(a => a.length = 0);
     for (let i = 0; i < 16; i++) { if (chips[i]) scene.remove(chips[i]); chips[i] = null; chipAmt[i] = 0; }
@@ -6856,9 +6941,10 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   const actorAtSeat = i => actors[seatIds[i]];
 
   /* ---------- camera xoay quanh: kéo để xoay, lăn hoặc chụm 2 ngón để phóng to ---------- */
-  const DEF = { az: 0.42, el: 0.8, dist: 3.9 }; let distK = 1;
+  const DEF = { az: 0.42, el: 0.7, dist: 3.9 }; let distK = 1;
   const orbit = { ...DEF, tgt: new T.Vector3(0, 0.3, 0), goalTgt: new T.Vector3(0, 0.3, 0) };
-  function resetView() { Object.assign(orbit, DEF); }
+  const sm = { az: DEF.az, el: DEF.el, dist: DEF.dist }; // góc nhìn thật, đuổi theo góc người chơi muốn cho êm tay
+  function resetView() { const t = Math.PI * 2; sm.az = DEF.az + (((sm.az - DEF.az + Math.PI) % t + t) % t) - Math.PI; Object.assign(orbit, DEF); }
   const ptrs = new Map(); let pinch0 = 0, dist0 = 0;
   canvas.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = orbit.dist; } });
   canvas.addEventListener('pointermove', e => {
@@ -6873,7 +6959,8 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   canvas.addEventListener('dblclick', resetView);
   function placeCamera(dt) {
     orbit.tgt.lerp(orbit.goalTgt, Math.min(1, dt * (walkMode ? 10 : 4)));
-    const ce = Math.cos(orbit.el), dd = orbit.dist * distK, p = new T.Vector3(orbit.tgt.x + Math.sin(orbit.az) * ce * dd, orbit.tgt.y + Math.sin(orbit.el) * dd, orbit.tgt.z + Math.cos(orbit.az) * ce * dd);
+    const f = walkMode || !dt ? 1 : 1 - Math.exp(-dt * 13); sm.az += (orbit.az - sm.az) * f; sm.el += (orbit.el - sm.el) * f; sm.dist += (orbit.dist - sm.dist) * f;
+    const ce = Math.cos(sm.el), dd = sm.dist * distK, p = new T.Vector3(orbit.tgt.x + Math.sin(sm.az) * ce * dd, orbit.tgt.y + Math.sin(sm.el) * dd, orbit.tgt.z + Math.cos(sm.az) * ce * dd);
     p.y = clamp(p.y, 0.25, 3.15);
     if (walkMode) { // đi dạo: camera đi theo khắp nhà; chỗ hẹp thì hạ ngang tầm mắt, xoay dọc theo lối đi, không bao giờ nằm sau tường
       const t = orbit.goalTgt.clone(); if (!camOK(t)) { lookOff.set(0, 0, 0); return t; }
@@ -7038,13 +7125,13 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     g.position.copy(from); g.rotation.set(0, 0, Math.PI);
     await tween(0.34, e => {
       const q = ease(e); g.position.set(lerp(from.x, tg.x, q), lerp(from.y, tg.y, q) + Math.sin(Math.PI * e) * 0.16, lerp(from.z, tg.z, q));
-      g.rotation.y = lerp(0, tg.ry, q); g.rotation.z = faceUp ? lerp(Math.PI, 0, q) : Math.PI;
+      g.rotation.y = CALM ? lerp(0, tg.ry, q) : tg.ry - (1 - e) * (1 - e) * Math.PI * 2; g.rotation.z = faceUp ? lerp(Math.PI, 0, q) : Math.PI; g.rotation.x = CALM ? 0 : Math.sin(Math.PI * e) * 0.25;
     });
   }
   function revealSeat(seat) {
     return Promise.all(seatCards[seat].map((g, k) => {
       const z0 = g.rotation.z, tg = cardTarget(seat, k); if (Math.abs(z0) < 0.01) return null;
-      return tween(0.42, e => { const q = ease(e); g.rotation.z = lerp(z0, 0, q); g.position.y = tg.y + Math.sin(Math.PI * q) * 0.08; });
+      const late = k * 0.09, D = 0.42 + late; return tween(D, e => { const q = ease(clamp((e * D - late) / 0.42, 0, 1)); g.rotation.z = lerp(z0, 0, q); g.position.y = tg.y + Math.sin(Math.PI * q) * 0.11; });
     }));
   }
   async function peekSeat(seat, ms) {
@@ -7058,11 +7145,14 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   }
   const cardCount = seat => seatCards[seat].length;
   const CHIP_COL = ['#e63946', '#2a9d8f', '#3a86ff', '#111111', '#f4a261', '#8e7dff'];
+  const chipG = new T.CylinderGeometry(0.026, 0.026, 0.009, 20), chipRingG = new T.TorusGeometry(0.02, 0.002, 4, 18).rotateX(Math.PI / 2), chipMs = CHIP_COL.map(c => std(c, 0.4)), chipRingM = std('#ffffff', 0.4);
   function chipStack(amount) {
     const g = new T.Group(), n = Math.max(1, Math.min(8, Math.round(amount / 5000)));
-    for (let i = 0; i < n; i++) { const m = cyl(0.026, 0.026, 0.009, std(CHIP_COL[i % CHIP_COL.length], 0.4), 20); m.position.y = i * 0.0095 + 0.005; m.rotation.y = i; m.castShadow = true; g.add(m); const s = new T.Mesh(new T.TorusGeometry(0.02, 0.002, 4, 18), std('#ffffff', 0.4)); s.rotation.x = Math.PI / 2; s.position.y = i * 0.0095 + 0.0098; g.add(s); }
+    for (let i = 0; i < n; i++) { const m = new T.Mesh(chipG, chipMs[i % chipMs.length]); m.position.y = i * 0.0095 + 0.005; m.rotation.y = i; m.castShadow = true; const s = new T.Mesh(chipRingG, chipRingM); s.position.y = 0.0048; m.add(s); g.add(m); }
     return g;
   }
+  // phỉnh bay tách rời rồi chồng khít lại lúc chạm chiếu
+  const spreadChips = (g, k) => { if (!CALM) g.children.forEach((m, i) => { m.position.y = i * (0.0095 + 0.03 * k) + 0.005; m.rotation.z = k * 0.5 * (i % 2 ? 1 : -1); }); };
   function chipPos(seat) { const a = seatAng(seat), r = SR - 0.96, off = -0.17; return new T.Vector3(Math.sin(a) * r + Math.cos(a) * off, TOPY, Math.cos(a) * r - Math.sin(a) * off); }
   async function setBet(seat, amount, instant) {
     if (chipAmt[seat] === (amount || 0)) return;
@@ -7072,7 +7162,8 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     const g = chipStack(amount); chips[seat] = g; scene.add(g);
     const to = chipPos(seat); if (instant) { g.position.copy(to); return; }
     const [x, z] = seatXZ(seat, 1.25), from = new T.Vector3(x, 0.35, z);
-    await tween(0.35, e => g.position.lerpVectors(from, to, ease(e)));
+    spreadChips(g, 1);
+    await tween(0.35, e => { g.position.lerpVectors(from, to, ease(e)); g.position.y += Math.sin(Math.PI * e) * 0.12; spreadChips(g, 1 - ease(e)); });
   }
   async function betBack(seat) {
     const g = chips[seat]; chipAmt[seat] = 0; if (!g) return; chips[seat] = null; const p0 = g.position.clone(); const [x, z] = seatXZ(seat, 1.3);
@@ -7083,10 +7174,53 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     const g = chips[seat]; chips[seat] = null; chipAmt[seat] = 0;
     if (m < 0) { if (!g) return; const p0 = g.position.clone(), to = chipPos(DSEAT); await tween(0.55, e => { g.position.lerpVectors(p0, to, ease(e)); g.position.y += Math.sin(Math.PI * e) * 0.15; }, () => scene.remove(g)); return; }
     const win = chipStack(amount * m); scene.add(win); const p0 = chipPos(DSEAT), to = chipPos(seat); to.x += 0.06;
-    await tween(0.55, e => { win.position.lerpVectors(p0, to, ease(e)); win.position.y += Math.sin(Math.PI * e) * 0.15; });
+    await tween(0.55, e => { win.position.lerpVectors(p0, to, ease(e)); win.position.y += Math.sin(Math.PI * e) * 0.22; spreadChips(win, Math.sin(Math.PI * e)); });
+    burst(to, m);
     if (g) scene.remove(g);
     await new Promise(r => setTimeout(r, 300)); const q0 = win.position.clone(), [x, z] = seatXZ(seat, 0.95);
     await tween(0.4, e => win.position.set(lerp(q0.x, x, e), q0.y + e * 0.2, lerp(q0.z, z, e)), () => scene.remove(win));
+  }
+
+  /* ---------- hiệu ứng: vòng sáng tới lượt, pháo giấy khi thắng, hơi trà ---------- */
+  const softTex = (() => { const c = mkCanvas(64, 64), g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return texOf(c); })();
+  const ringTex = (() => { const c = mkCanvas(256, 256), g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 60, 128, 128, 126); r.addColorStop(0, 'rgba(255,207,90,0)'); r.addColorStop(0.62, 'rgba(255,207,90,.35)'); r.addColorStop(0.78, 'rgba(255,236,170,1)'); r.addColorStop(0.86, 'rgba(255,207,90,.4)'); r.addColorStop(1, 'rgba(255,207,90,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return texOf(c); })();
+  const ring = new T.Mesh(new T.PlaneGeometry(1.25, 1.25), new T.MeshBasicMaterial({ map: ringTex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; ring.visible = false; scene.add(ring);
+  let turnSeat = -1;
+  function setTurn(i) { if (i === turnSeat) return; turnSeat = i; if (i >= 0 && !ring.visible) { const [x, z] = seatXZ(i); ring.position.set(x, 0.02, z); ring.visible = true; } }
+  const CN = 150, CONF = ['#ffcf5a', '#ff7aa8', '#7ee2a8', '#48cae4', '#ffffff', '#f4a261'].map(lin);
+  const conf = new T.InstancedMesh(new T.PlaneGeometry(0.022, 0.034), new T.MeshBasicMaterial({ side: T.DoubleSide }), CN); conf.frustumCulled = false; conf.visible = false; scene.add(conf);
+  const bits = Array.from({ length: CN }, (_, i) => { conf.setColorAt(i, CONF[i % CONF.length]); return { p: new T.Vector3(), v: new T.Vector3(), r: new T.Euler(), s: 0, life: 0 }; }); let bitI = 0;
+  const _o = new T.Object3D();
+  function burst(at, m) { // m: thắng gấp mấy lần
+    if (CALM) return; const n = m >= 3 ? 120 : m >= 2 ? 80 : 36; conf.visible = true;
+    for (let i = 0; i < n; i++) { const b = bits[bitI = (bitI + 1) % CN], a = Math.random() * Math.PI * 2, sp = 0.25 + Math.random() * 0.65; b.p.copy(at); b.p.y += 0.04; b.v.set(Math.cos(a) * sp, 1.3 + Math.random() * (m >= 2 ? 1.7 : 1.0), Math.sin(a) * sp); b.r.set(Math.random() * 6, Math.random() * 6, 0); b.s = Math.random() * 10 + 4; b.life = 1.5 + Math.random() * 0.8; }
+  }
+  const flame = new T.Sprite(new T.SpriteMaterial({ map: softTex, color: '#ffb45a', transparent: true, opacity: 0.6, depthWrite: false, blending: T.AdditiveBlending })); flame.position.set(0.03, 0.075, 0.25); flame.scale.setScalar(0.2); flame.visible = false; scene.add(flame);
+  const lanterns = [];
+  { const prof = [[0.05, -0.15], [0.105, -0.12], [0.16, -0.06], [0.178, 0], [0.16, 0.06], [0.105, 0.12], [0.05, 0.15]].map(([r, y]) => new T.Vector2(r, y));
+    const silk = (() => { const c = mkCanvas(256, 128), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#6a4a30'); gr.addColorStop(0.45, '#fff2d0'); gr.addColorStop(0.62, '#ffffff'); gr.addColorStop(1, '#7a5636'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128); g.fillStyle = 'rgba(60,20,10,.5)'; for (let x = 0; x < 256; x += 16) g.fillRect(x, 0, 2, 128); return texOf(c); })();
+    const body = new T.LatheGeometry(new T.SplineCurve(prof).getPoints(18), 28), cap = new T.CylinderGeometry(0.055, 0.055, 0.022, 18), cord = new T.CylinderGeometry(0.004, 0.004, 0.62, 5), tas = new T.CylinderGeometry(0.012, 0.022, 0.17, 10), gold = std('#c9962f', 0.35, { metalness: 0.7 }), red = std('#b3202e', 0.8), silkM = {};
+    for (const [x, z, col] of [[-2.5, -4.1, '#e8313f'], [2.3, -4.1, '#f2a024'], [-3.35, -0.9, '#ee5d8c'], [-3.35, 3.2, '#f2a024'], [3.35, 0.2, '#e8313f'], [3.2, 3.5, '#2fa58c'], [-1.7, 3.9, '#e8313f'], [1.7, 3.9, '#ee5d8c']]) {
+      const g = new T.Group(); g.position.set(x, 3.28, z); // xoay quanh móc treo trên trần
+      const m = silkM[col] || (silkM[col] = std(col, 0.6, { map: silk, emissive: col, emissiveMap: silk, emissiveIntensity: 1.25, side: T.DoubleSide }));
+      add(new T.Mesh(cord, gold), [0, -0.29, 0], g); const b = add(new T.Mesh(body, m), [0, -0.74, 0], g); b.castShadow = true; add(new T.Mesh(cap, gold), [0, -0.59, 0], g); add(new T.Mesh(cap, gold), [0, -0.89, 0], g); add(new T.Mesh(tas, red), [0, -0.99, 0], g);
+      const halo = new T.Sprite(new T.SpriteMaterial({ map: softTex, color: col, transparent: true, opacity: 0.2, depthWrite: false, blending: T.AdditiveBlending })); halo.scale.setScalar(0.95); halo.position.y = -0.74; g.add(halo);
+      scene.add(g); lanterns.push(g); } }
+  // dây đèn nháy chạy quanh trần
+  const fairy = (() => { const P = [], L = [], H = W - 0.13, y0 = 3.12; const run = (ax, az, bx, bz, n) => { for (let k = 0; k < n; k++) { const at = t => { const u = (k + t) / n; return [ax + (bx - ax) * u, y0 - Math.sin(Math.PI * t) * 0.2, az + (bz - az) * u]; }; for (let i = 0; i < 10; i++) { P.push(...at((i + 0.5) / 10)); L.push(...at(i / 10), ...at((i + 1) / 10)); } } };
+    run(-H, -H, -H, H, 5); run(H, -H, H, H, 5); run(-H, H, H, H, 5); run(-H, -H, H, -H, 5);
+    const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(L, 3)); const wire = new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#2b3a2a' })); scene.add(wire);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(P.length), 3)); const pts = new T.Points(g, new T.PointsMaterial({ map: softTex, size: 0.16, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); scene.add(pts);
+    const cs = ['#ffd27a', '#ff9a5a', '#ff7aa8', '#8fe3c0', '#ffe9b8'].map(lin); return { pts, wire, step(t) { const c = g.attributes.color; for (let i = 0; i < c.count; i++) { const k = 1.1 + (CALM ? 0 : Math.sin(t * 2.2 + i * 1.7) * 0.75), q = cs[i % cs.length]; c.setXYZ(i, q.r * k, q.g * k, q.b * k); } c.needsUpdate = true; } }; })();
+  fairy.step(0); let fairyT = 0;
+  const steam = CALM ? [] : Array.from({ length: 5 }, (_, i) => { const o = new T.Sprite(new T.SpriteMaterial({ map: softTex, transparent: true, opacity: 0, depthWrite: false })); o.userData.k = i / 5; scene.add(o); return o; });
+  function stepFx(dt) {
+    if (ring.visible) { const on = turnSeat >= 0 && !intro, mt = ring.material; mt.opacity += ((on ? 0.6 + Math.sin(clockT * 4) * 0.22 : 0) - mt.opacity) * Math.min(1, dt * 6);
+      if (on) { const [x, z] = seatXZ(turnSeat), k = Math.min(1, dt * 8); ring.position.x += (x - ring.position.x) * k; ring.position.z += (z - ring.position.z) * k; ring.scale.setScalar(1 + Math.sin(clockT * 4) * 0.03); } else if (turnSeat < 0 && mt.opacity < 0.01) ring.visible = false; }
+    if (conf.visible) { let live = 0; for (let i = 0; i < CN; i++) { const b = bits[i]; if (b.life > 0) { b.life -= dt; live++; b.v.y -= 3.4 * dt; const dr = 1 - Math.min(1, dt * 1.6); b.v.x *= dr; b.v.z *= dr; if (b.v.y < -0.75) b.v.y = -0.75; b.p.addScaledVector(b.v, dt); if (b.p.y < 0.015) { b.p.y = 0.015; b.v.set(0, 0, 0); } else { b.r.x += b.s * dt; b.r.y += b.s * 0.7 * dt; } }
+        _o.position.copy(b.p); _o.rotation.copy(b.r); _o.scale.setScalar(clamp(b.life * 3, 0, 1)); _o.updateMatrix(); conf.setMatrixAt(i, _o.matrix); } conf.instanceMatrix.needsUpdate = true; if (!live) conf.visible = false; }
+    if (!CALM) { const fk = Math.sin(clockT * 11) * 0.06 + Math.sin(clockT * 23.7) * 0.05; flame.material.opacity = 0.6 + fk; flame.scale.setScalar(0.2 + fk * 0.12); lanterns.forEach((g, i) => { g.rotation.z = Math.sin(clockT * 0.9 + i * 1.3) * 0.045; g.rotation.x = Math.cos(clockT * 0.7 + i) * 0.03; }); fairyT -= dt; if (fairyT <= 0) { fairyT = 0.08; fairy.step(clockT); } }
+    for (const o of steam) { const u = o.userData; u.k += dt * 0.28; if (u.k > 1) u.k -= 1; const k = u.k; o.position.set(0.33 + Math.sin(k * 6 + clockT * 0.6) * 0.018, 0.15 + k * 0.26, 0.05 + Math.cos(k * 5) * 0.012); o.scale.setScalar(0.035 + k * 0.08); o.material.opacity = Math.sin(Math.PI * k) * 0.13; }
   }
 
   /* ---------- hành động ---------- */
@@ -7121,17 +7255,133 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
   function seatScreen(seat) { const [x, z] = seatXZ(seat, 0.45); tmp.set(x, TOPY, z).project(camera); return { x: (tmp.x + 1) * 50, y: (1 - tmp.y) * 50 }; }
   function myPos() { const a = actors[meId]; if (!a) return null; return { x: Math.round(a.root.position.x * 100) / 100, z: Math.round(a.root.position.z * 100) / 100, yaw: Math.round(a.yaw * 100) / 100, c: a.chair >= 0 && a.base === 'sit' ? a.chair : -1 }; }
 
+  /* ---------- sàn gạch bóng: soi lại cảnh qua mặt sàn ---------- */
+  const refl = { on: true, rt: new T.WebGLRenderTarget(512, 288, { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, encoding: T.sRGBEncoding }), cam: new T.PerspectiveCamera(), uK: { value: 0 }, uM: { value: new T.Matrix4() } };
+  refl.uT = { value: refl.rt.texture };
+  floor.material.onBeforeCompile = sh => {
+    sh.uniforms.uRT = refl.uT; sh.uniforms.uRM = refl.uM; sh.uniforms.uRK = refl.uK;
+    sh.vertexShader = 'uniform mat4 uRM;\nvarying vec4 vRf;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRf = uRM * modelMatrix * vec4(position, 1.0);');
+    sh.fragmentShader = 'uniform sampler2D uRT;\nuniform float uRK;\nvarying vec4 vRf;\n' + sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `if (uRK > 0.0) {
+    vec2 q = vRf.xy / vRf.w + (normal.xy - geometryNormal.xy) * 0.05; float fr = 0.1 + 0.75 * pow(1.0 - saturate(dot(geometryNormal, geometry.viewDir)), 2.5); vec2 px = vec2(0.0035, 0.006);
+    vec3 rc = texture2D(uRT, q, 0.6).rgb * 0.4 + (texture2D(uRT, q + px, 1.2).rgb + texture2D(uRT, q - px, 1.2).rgb + texture2D(uRT, q + px * vec2(-1.0, 1.0), 1.2).rgb + texture2D(uRT, q + px * vec2(1.0, -1.0), 1.2).rgb) * 0.15;
+    outgoingLight = mix(outgoingLight, pow(rc, vec3(2.2)) * 1.15, fr * uRK * (1.0 - 0.55 * roughnessFactor)); }
+  gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
+  };
+  floor.material.needsUpdate = true;
+  const _dir = new T.Vector3(), _tg = new T.Vector3();
+  function renderRefl() {
+    const on = refl.on && ql.lv === 0 && camera.position.y > 0.05 && camera.position.z > -W && frus.intersectsObject(floor); refl.uK.value = on ? 1 : 0; if (!on) return;
+    const c = refl.cam, cp = camera.position; camera.getWorldDirection(_dir); _tg.copy(cp).add(_dir); c.position.set(cp.x, -cp.y, cp.z); c.up.set(0, 1, 0).applyQuaternion(camera.quaternion); c.up.y *= -1; c.lookAt(_tg.x, -_tg.y, _tg.z);
+    c.projectionMatrix.copy(camera.projectionMatrix); c.updateMatrixWorld(); refl.uM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    floor.visible = mat.visible = false; renderer.setRenderTarget(refl.rt); renderer.render(scene, c); renderer.setRenderTarget(null); floor.visible = mat.visible = true;
+  }
+
+  /* ---------- hậu kỳ: toả sáng, chỉnh màu ấm, tối nhẹ bốn góc ---------- */
+  const post = !GL2 || !renderer.capabilities.isWebGL2 ? null : (() => {
+    const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter }, rt = new T.WebGLMultisampleRenderTarget(4, 4, { ...o, format: T.RGBAFormat, encoding: T.sRGBEncoding }); rt.samples = 4;
+    const B = [0, 1, 2, 3].map(() => new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false })), sc = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)); quad.frustumCulled = false; sc.add(quad);
+    const mk = (u, f) => new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'varying vec2 u;\n' + f });
+    const bright = mk({ t: { value: rt.texture }, p: { value: new T.Vector2() } }, 'uniform sampler2D t; uniform vec2 p; vec3 g(vec2 o) { vec3 c = texture2D(t, u + o * p).rgb; float m = max(c.r, max(c.g, c.b)), sat = m - min(c.r, min(c.g, c.b)); return c * smoothstep(0.93, 1.0, m + sat * 0.06); } void main() { gl_FragColor = vec4((g(vec2(-1.0)) + g(vec2(1.0)) + g(vec2(-1.0, 1.0)) + g(vec2(1.0, -1.0))) * 0.25, 1.0); }');
+    const blur = mk({ t: { value: null }, d: { value: new T.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; void main() { vec3 c = texture2D(t, u).rgb * 0.227; c += (texture2D(t, u + d * 1.385).rgb + texture2D(t, u - d * 1.385).rgb) * 0.316; c += (texture2D(t, u + d * 3.231).rgb + texture2D(t, u - d * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }');
+    const fin = mk({ t: { value: rt.texture }, a: { value: B[0].texture }, b: { value: B[2].texture } }, `uniform sampler2D t, a, b; void main() { vec3 c = texture2D(t, u).rgb, bl = texture2D(a, u).rgb * 0.45 + texture2D(b, u).rgb * 0.6;
+      c = 1.0 - (1.0 - c) * (1.0 - min(bl, 1.0) * 0.6); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 1.03); c = mix(c, c * c * (3.0 - 2.0 * c), 0.24); c *= mix(vec3(0.97, 0.985, 1.05), vec3(1.03, 1.0, 0.945), smoothstep(0.1, 0.8, l));
+      vec2 q = (u - 0.5) * vec2(1.05, 0.95); c *= 1.0 - smoothstep(0.32, 0.85, length(q)) * 0.42; c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0; gl_FragColor = vec4(c, 1.0); }`);
+    const pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(sc, cam); }, bl = (from, to, x, y) => { blur.uniforms.t.value = from.texture; blur.uniforms.d.value.set(x, y); pass(blur, to); }, sz = new T.Vector2();
+    return { rt, size() { renderer.getDrawingBufferSize(sz); if (rt.width !== sz.x || rt.height !== sz.y) { rt.setSize(sz.x, sz.y); const w = Math.max(2, sz.x >> 2), h = Math.max(2, sz.y >> 2); B[0].setSize(w, h); B[1].setSize(w, h); B[2].setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); B[3].setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); bright.uniforms.p.value.set(1 / sz.x, 1 / sz.y); } return sz; },
+      finish() { const w = B[0].width, h = B[0].height, w2 = B[2].width, h2 = B[2].height; pass(bright, B[0]); bl(B[0], B[1], 1 / w, 0); bl(B[1], B[0], 0, 1 / h); bl(B[0], B[3], 1 / w2, 0); bl(B[3], B[2], 0, 1 / h2); bl(B[2], B[3], 2 / w2, 0); bl(B[3], B[2], 0, 2 / h2); pass(fin, null); } };
+  })();
+
+  /* ---------- gộp đồ đứng yên: cùng chất liệu, cùng khu thì vẽ một lần ---------- */
+  function bakeStatic() {
+    scene.updateMatrixWorld(true);
+    const topOf = o => { while (o && o.parent && o.parent !== scene) o = o.parent; return o; };
+    const live = new Set([fan, propFan, clock, doorL, doorR, deck, dust, shaft, FLAG.m, ring, conf, mat, flame, fairy.pts, fairy.wire, ...lanterns, ...steam, ...cups, ...cakes, ...chips, ...seatCards.flat(), ...propClock.map(pc => topOf(pc.find(Boolean)))]);
+    for (const m of [actors, npcs]) for (const k in m) live.add(m[k].root);
+    const TX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'bumpMap', 'alphaMap', 'lightMap', 'displacementMap', 'envMap'], groups = new Map(), still = [], c0 = new T.Vector3();
+    const plain = a => a && a.array instanceof Float32Array && !a.normalized || a && a.isInterleavedBufferAttribute && a.data.array instanceof Float32Array && !a.normalized;
+    const visit = o => {
+      if (!o.visible || o.isLight) return; still.push(o);
+      const m = o.material, g = o.geometry;
+      if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(m) && m.type === 'MeshStandardMaterial' && !m.transparent && !m.vertexColors && !m.vertexTangents && !m.displacementMap && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && !Object.keys(g.morphAttributes).length && !o.renderOrder && plain(g.attributes.position) && plain(g.attributes.normal)) {
+        const tex = TX.some(k => m[k]), uv2 = !!(m.aoMap || m.lightMap);
+        if ((!tex || plain(g.attributes.uv)) && (!uv2 || plain(g.attributes.uv2))) {
+          if (!g.boundingSphere) g.computeBoundingSphere(); const z = c0.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).z, cell = z > W + 0.1 ? 0 : z > -W - 0.05 ? 1 : z > HZ0 ? 2 : 3;
+          const key = [cell, o.castShadow, o.receiveShadow, m.roughness, m.metalness, m.side, m.shadowSide, m.flatShading, m.alphaTest, m.envMapIntensity, m.emissive.getHex(), m.emissiveIntensity, m.aoMapIntensity, m.bumpScale, m.normalScale.x, m.normalScale.y, m.depthWrite, m.depthTest, m.polygonOffset, ...TX.map(k => m[k] ? m[k].uuid : '')].join();
+          if (!groups.has(key)) groups.set(key, { list: [], tex, uv2 }); groups.get(key).list.push(o);
+        }
+      }
+      for (const c of o.children) visit(c);
+    };
+    for (const o of scene.children) if (!live.has(o)) visit(o);
+    const v = new T.Vector3(), nm = new T.Matrix3();
+    for (const { list, tex, uv2 } of groups.values()) {
+      if (list.length < 2) continue;
+      let nv = 0, ni = 0; for (const o of list) { const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+      const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), U = tex ? new Float32Array(nv * 2) : null, U2 = uv2 ? new Float32Array(nv * 2) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let a = 0, b = 0;
+      for (const o of list) {
+        const g = o.geometry, at = g.attributes, n = at.position.count, mw = o.matrixWorld, col = o.material.color; nm.getNormalMatrix(mw);
+        for (let i = 0; i < n; i++) { const j = (a + i) * 3; v.fromBufferAttribute(at.position, i).applyMatrix4(mw).toArray(P, j); v.fromBufferAttribute(at.normal, i).applyMatrix3(nm).normalize().toArray(N, j); C[j] = col.r; C[j + 1] = col.g; C[j + 2] = col.b; if (U) { U[(a + i) * 2] = at.uv.getX(i); U[(a + i) * 2 + 1] = at.uv.getY(i); } if (U2) { U2[(a + i) * 2] = at.uv2.getX(i); U2[(a + i) * 2 + 1] = at.uv2.getY(i); } }
+        const m = g.index ? g.index.count : n, flip = mw.determinant() < 0;
+        for (let i = 0; i < m; i++) { const q = flip ? i - i % 3 + 2 - i % 3 : i; I[b + i] = a + (g.index ? g.index.getX(q) : q); }
+        a += n; b += m;
+      }
+      const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(P, 3)); G.setAttribute('normal', new T.BufferAttribute(N, 3)); G.setAttribute('color', new T.BufferAttribute(C, 3)); if (U) G.setAttribute('uv', new T.BufferAttribute(U, 2)); if (U2) G.setAttribute('uv2', new T.BufferAttribute(U2, 2)); G.setIndex(new T.BufferAttribute(I, 1));
+      const M = list[0].material.clone(); M.color.set('#ffffff'); M.vertexColors = true;
+      const mesh = new T.Mesh(G, M); mesh.castShadow = list[0].castShadow; mesh.receiveShadow = list[0].receiveShadow; mesh.matrixAutoUpdate = false; scene.add(mesh);
+      for (const o of list) { for (const c of o.children.slice()) scene.attach(c); o.parent.remove(o); o.geometry.dispose(); }
+    }
+    for (const o of still) { o.updateMatrix(); o.matrixAutoUpdate = false; }
+    for (let i = still.length - 1; i >= 0; i--) { const o = still[i]; if (o.type === 'Group' && !o.children.length && o.parent) o.parent.remove(o); }
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  /* ---------- đèn theo khu: phòng trong và mặt tiền chỉ bật khi có thể nhìn thấy ---------- */
+  const DEEP_L = [], FRONT_L = []; scene.updateMatrixWorld(true);
+  scene.traverse(o => { if (!o.isPointLight && !o.isSpotLight) return; const z = o.getWorldPosition(new T.Vector3()).z; if (z < HZ0) DEEP_L.push(o); else if (z > W && o !== doorSun) FRONT_L.push(o); });
+  const FRONT_BOX = new T.Box3(new T.Vector3(-8, -0.2, W - 1.0), new T.Vector3(8, 6, W + 10)), frus = new T.Frustum(), _pm = new T.Matrix4(), _sp = new T.Sphere(new T.Vector3(), 2.2);
+  let deepOn = true, frontOn = true;
+  const lightSet = (d, f) => { deepOn = d; frontOn = f; for (const l of DEEP_L) l.visible = d; for (const l of FRONT_L) l.visible = f; };
+  function seesDeep(p) { // đứng ở shop thì chỉ thấy phòng trong nếu nhìn lọt qua cả cửa hành lang lẫn cuối hành lang
+    if (p.z < -W + 0.6) return true; if (p.z > W) return false;
+    const k = HS / (p.z + W), a = OX0 + (OX0 - p.x) * k, b = OX1 + (OX1 - p.x) * k; return Math.max(a, b) > CX0 - 0.3 && Math.min(a, b) < CX1 + 0.3;
+  }
+  function stepLights() {
+    camera.updateMatrixWorld(); frus.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const p = camera.position, d = seesDeep(p), f = p.z > HZ0 && frus.intersectsBox(FRONT_BOX); if (d !== deepOn || f !== frontOn) lightSet(d, f);
+  }
+  const inView = a => { const p = a.root.position; _sp.center.set(p.x, 0.9, p.z); return frus.intersectsSphere(_sp); };
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  // tải xong hết thì gộp cảnh rồi biên dịch sẵn shader cho từng kiểu bật đèn, để lúc chơi không bị khựng
+  const sceneReady = Promise.all([assetsP, humansReady]).then(async () => {
+    try { bakeStatic(); } catch (e) { console.warn('gộp cảnh', e); }
+    for (const [d, f] of [[false, true], [false, false], [true, false], [true, true]]) { await pause(30); const was = [deepOn, frontOn]; lightSet(d, f); renderer.setRenderTarget(post ? post.rt : null); try { renderer.compile(scene, camera); } catch (e) { } renderer.setRenderTarget(null); lightSet(...was); }
+  }).catch(e => console.warn('chuẩn bị cảnh', e));
+
+  /* ---------- tự chỉnh độ nét theo sức máy ---------- */
+  const QS = [1, 1, 0.85, 0.7, 0.58, 0.48], ql = { lv: 0, t: 0, n: 0, slow: 0, good: 0, before: 0, miss: 0, hold: 0, lock: false };
+  function setQuality(lv) { ql.lv = lv; ql.t = ql.n = ql.slow = ql.good = 0; renderer.setPixelRatio(Math.max(Math.min(0.75, basePx()), basePx() * QS[lv])); }
+  function tuneQuality(raw) {
+    if (ql.lock || !humansOK || intro || raw > 0.25) { ql.t = ql.n = 0; return; }
+    ql.t += raw; ql.n++; if (ql.hold > 0) ql.hold -= raw; if (ql.t < 0.8) return;
+    const ms = ql.t / ql.n * 1000; ql.t = ql.n = 0;
+    if (ql.before) { // vừa giảm nét: không nhanh hơn thì máy nghẽn chỗ khác (hoặc trình duyệt khoá 30 hình/giây), trả nét lại
+      ql.miss = ms > ql.before * 0.93 ? ql.miss + 1 : 0; ql.before = 0; if (ql.miss >= 2) { setQuality(Math.max(0, ql.lv - 2)); ql.miss = 0; ql.hold = 60; return; } }
+    if (ms > 20.5) { ql.good = 0; if (++ql.slow >= 2 && ql.hold <= 0 && ql.lv < QS.length - 1) { ql.before = ms; if (ql.up) { ql.hold = 0; ql.cap = 90; ql.up = false; } setQuality(ql.lv + 1); } }
+    else { ql.slow = 0; ql.good++; if (ql.cap > 0) ql.cap -= 0.8; if (ql.up && ql.good > 6) ql.up = false; if (ms < 17.7 && ql.good >= 12 && ql.lv > 0 && !(ql.cap > 0)) { setQuality(ql.lv - 1); ql.up = true; } }
+  }
+
   /* ---------- vòng lặp ---------- */
-  let faceBox = null, clockT = 0, dbgCam = null;
+  let faceBox = null, clockT = 0, dbgCam = null, shadowT = 0, tick = 0; const viewSize = new T.Vector2();
   const fp = new T.Vector3(), fd = new T.Vector3(), yAxis = new T.Vector3(0, 1, 0);
   function frame(dt, input) {
+    tuneQuality(dt); tick++;
     dt = Math.min(0.05, dt);
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt; const e = Math.min(1, tw.t / tw.dur); tw.fn(e); if (e >= 1) { tweens.splice(i, 1); tw.done(); } }
     blades.rotation.y += dt * 5.5; if (propFan) propFan.rotation.y += dt * 4.2;
     clockT += dt; const now = new Date(); hands[0].rotation.z = -((now.getHours() % 12) + now.getMinutes() / 60) / 12 * Math.PI * 2; hands[1].rotation.z = -(now.getMinutes() / 60) * Math.PI * 2;
     for (const pc of propClock) if (pc[0] && pc[1]) { pc[0].rotation.z = hands[0].rotation.z; pc[1].rotation.z = hands[1].rotation.z; if (pc[2]) pc[2].rotation.z = -(now.getSeconds() / 60) * Math.PI * 2; }
     const pa = dust.geometry.attributes.position; for (let i = 0; i < dustN; i++) { let y = pa.getY(i) + dt * 0.04; if (y > 2.4) y = 0; pa.setY(i, y); pa.setX(i, pa.getX(i) + Math.sin(clockT + i) * dt * 0.01); } pa.needsUpdate = true;
-    stepIntro(dt);
+    stepIntro(dt); stepFx(dt);
     if (!intro) { let o = 0; for (const k in actors) { const p = actors[k].root.position; if (Math.abs(p.x) < 1.6 && Math.abs(p.z - W) < 2) o = Math.max(o, Math.min(1, (2 - Math.abs(p.z - W)) / 1.0)); } doorOpenK = lerp(doorOpenK, o, Math.min(1, dt * 4)); doorL.position.x = -0.47 - doorOpenK * 0.8; doorR.position.x = 0.47 + doorOpenK * 0.8; }
     if (FLAG.m) FLAG.m.rotation.y = Math.sin(clockT * 1.3) * 0.08;
     const me = actors[meId];
@@ -7147,7 +7397,9 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
       }
       const fa = focus && focusT > 0 ? actors[focus] : null;
       if (fa && fa !== a) { const dx = fa.root.position.x - a.root.position.x, dz = fa.root.position.z - a.root.position.z; let d = Math.atan2(-dz, dx) - a.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; a.look = a.base === 'walk' ? 0 : clamp(d, -1.0, 1.0) * 0.7; } else a.look = 0;
-      poseActor(a, dt);
+      // người ở ngoài khung hình: không vẽ, chỉ cập nhật dáng thưa
+      const show = !a.G || k === focus || inView(a); if (a.G) a.model.parent.visible = show;
+      a.lag = (a.lag || 0) + dt; if (show || (tick + (a.lagI = a.lagI || (Math.random() * 6 | 0) + 1)) % 6 === 0) { poseActor(a, a.lag); a.lag = 0; }
     }
     if (dbgCam) { camera.position.set(dbgCam[0], dbgCam[1], dbgCam[2]); camera.lookAt(dbgCam[3], dbgCam[4], dbgCam[5]); }
     else if (intro) { camera.position.copy(camPos); camera.lookAt(camLook); }
@@ -7155,8 +7407,12 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
       if (walkMode && me) orbit.goalTgt.set(me.root.position.x, 1.05, me.root.position.z); else orbit.goalTgt.set(0, 0.3, 0);
       camera.position.copy(placeCamera(dt)); camera.lookAt(_lk.copy(orbit.tgt).add(lookOff));
     }
-    const size = renderer.getSize(new T.Vector2());
+    stepLights();
+    shadowT -= dt; if (shadowT <= 0) { shadowT = ql.lv > 3 ? 0.066 : 0.03; renderer.shadowMap.needsUpdate = true; } // bóng đổ 30 lần/giây là đủ mượt
+    const size = renderer.getSize(viewSize);
+    renderRefl();
     renderer.setScissorTest(false); renderer.setViewport(0, 0, size.x, size.y);
+    if (post) { const d = post.size(); post.rt.scissorTest = false; post.rt.viewport.set(0, 0, d.x, d.y); renderer.setRenderTarget(post.rt); }
     renderer.render(scene, camera);
     faceBox = null;
     if (focus && focusT > 0 && actors[focus] && walkMode) focusT -= dt; // đang đứng dậy đi dạo: không hiện khung cận cảnh
@@ -7166,13 +7422,17 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
       faceCam.position.copy(fp).addScaledVector(fd, 1.45); faceCam.position.y += 0.08; faceCam.lookAt(fp.x, fp.y - 0.1, fp.z);
       const bw = Math.round(size.x * 0.2), bh = Math.round(bw * 1.12), bx = size.x - bw - Math.round(size.x * 0.012), by = Math.round(size.y * 0.16);
       faceCam.aspect = bw / bh; faceCam.updateProjectionMatrix();
-      renderer.setScissorTest(true); renderer.setScissor(bx, size.y - by - bh, bw, bh); renderer.setViewport(bx, size.y - by - bh, bw, bh);
-      renderer.render(scene, faceCam); renderer.setScissorTest(false); renderer.setViewport(0, 0, size.x, size.y);
+      refl.uK.value = 0;
+      if (post) { const r = renderer.getPixelRatio(), v = [bx * r, (size.y - by - bh) * r, bw * r, bh * r].map(Math.floor); post.rt.viewport.set(...v); post.rt.scissor.set(...v); post.rt.scissorTest = true; renderer.setRenderTarget(post.rt); renderer.render(scene, faceCam); }
+      else { renderer.setScissorTest(true); renderer.setScissor(bx, size.y - by - bh, bw, bh); renderer.setViewport(bx, size.y - by - bh, bw, bh); renderer.render(scene, faceCam); renderer.setScissorTest(false); renderer.setViewport(0, 0, size.x, size.y); }
       faceBox = { id: focus, x: bx / size.x * 100, y: by / size.y * 100, w: bw / size.x * 100, h: bh / size.y * 100 };
       if (focusT <= 0) focus = null;
     }
+    if (post) post.finish();
   }
+  let sized = false;
   function resize() {
+    if (!stageEl.clientWidth && sized) return; sized = true; // đang ẩn thì giữ nguyên khung vẽ
     const w = stageEl.clientWidth || 1280, h = stageEl.clientHeight || 720;
     renderer.setSize(w, h, false); camera.aspect = w / h;
     const ar = w / h, need = Math.tan(37 * Math.PI / 180); // giữ đủ bề ngang vòng ngồi trên màn hình dọc của điện thoại
@@ -7180,7 +7440,7 @@ function makeScene3D(canvas, stageEl, CH, IMG) {
     distK = clamp(need / (Math.tan(vf * Math.PI / 360) * ar), 1, 1.5); camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(stageEl); resize();
-  return { _assets: assetsP, humansReady,
+  return { _assets: assetsP, humansReady, sceneReady, setTurn, burst(i, m) { burst(chipPos(i), m); }, get quality() { return ql.lv; }, lockQuality(lv) { ql.lock = true; setQuality(lv); }, get w() { return viewSize.x; }, get h() { return viewSize.y; },
     kind: '3d', setCast, setDealerSeat, playIntro, skipIntro, dealCard, revealSeat, peekSeat, clearCards, cardCount, setBet, betBack, payout, act, focusOn,
     headScreen, seatScreen, frame, refillCakes, resetView, standUp, sitDown, setPuppet, myPos, setNear, nearChair, sitChair, standChair() { return leaveChair(actors[meId]); }, _bl(x, z) { return blocked(x, z, null); }, _cam() { return camera.position.clone(); }, _camOK(v) { return camOK(v); }, _tp(p) { const a = actors[meId]; if (a) a.root.position.set(p[0], 0, p[1]); }, get onChair() { const a = actors[meId]; return !!(a && a.chair >= 0); },
     get walking() { return walkMode; }, debugView(v) { dbgCam = v; }, get isHuman() { return !!(HUMANG || HUMAN); }, get faceBox() { return faceBox; }, get introOn() { return !!intro; }
@@ -7248,7 +7508,7 @@ function makeScene2D(canvas, stageEl, CH, IMG) {
   return {
     kind: '2d',
     setCast(ids, ex) { seatIds = ids.slice(); NS = Math.max(6, ids.length); extras = ex.slice(0, 4); cards = blank(); bets = new Array(16).fill(0); },
-    setDealerSeat() {}, cardCount(i) { return cards[i].length; }, resetView() {}, standUp() { return false; }, sitDown() { return Promise.resolve(); }, setPuppet() {}, myPos() { return null; }, get walking() { return false; },
+    setDealerSeat() {}, setTurn() {}, get w() { return W; }, get h() { return H; }, cardCount(i) { return cards[i].length; }, resetView() {}, standUp() { return false; }, sitDown() { return Promise.resolve(); }, setPuppet() {}, myPos() { return null; }, get walking() { return false; },
     playIntro(id, greeter, onGreet) { return new Promise(res => { if (seatIds.indexOf(id) < 0) { onGreet && onGreet(); res(); return; } intro = { id, t: 0, res }; setTimeout(() => onGreet && onGreet(), 1400); }); },
     skipIntro() { if (intro) { const r = intro.res; intro = null; r(); } },
     async dealCard(seat, c, up, instant) { cards[seat].push({ card: c, up }); if (!instant) await pause(200); },
@@ -7477,7 +7737,8 @@ function toastSel(t) { $('lobby').textContent = t; }
 $('back').onclick = () => leaveGame('');
 $('awayBtn').onclick = () => leaveGame('');
 function leaveGame(msg) {
-  NET.set({ char: null, pos: null }); V.inGame = false; V.me = null;
+  if (!V.inGame && !V.me) return; V.inGame = false; V.me = null; // đánh dấu đã rời trước khi báo phòng, nếu không onNet gọi lại hàm này mãi
+  NET.set({ char: null, pos: null });
   $('game').classList.add('hide'); $('select').classList.remove('hide'); renderSelect.last = ''; renderSelect(); if (msg) toastSel(msg);
 }
 
@@ -7523,11 +7784,12 @@ function updateTags() {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function placeOverlays() {
   if (!S) return;
-  const fb0 = S.faceBox, hideAll = S.introOn;
-  for (const id in tagEls) { const p = S.headScreen(id), el = tagEls[id]; if (hideAll || !p || p.x < -5 || p.x > 105 || p.y < 0 || (fb0 && p.x > fb0.x - 6 && p.x < fb0.x + fb0.w + 6 && p.y > fb0.y - 2 && p.y < fb0.y + fb0.h + 4)) { el.style.display = 'none'; continue; } el.style.display = ''; el.style.left = p.x + '%'; el.style.top = p.y + '%'; }
-  for (const id in bubbles) { const el = bubbles[id].el; const isMe = id === V.me && !S.walking; el.classList.toggle('me', isMe); if (isMe) continue; const p = S.headScreen(id); if (!p) { el.style.display = 'none'; continue; } el.style.display = ''; el.style.left = Math.max(12, Math.min(88, p.x)) + '%'; el.style.top = Math.max(16, p.y) + '%'; }
+  const fb0 = S.faceBox, hideAll = S.introOn, sw = S.w / 100, sh = S.h / 100;
+  const put = (el, x, y) => { const v = (x * sw).toFixed(1) + 'px ' + (y * sh).toFixed(1) + 'px'; if (el._at !== v) { el._at = v; el.style.translate = v; } }, vis = (el, on) => { if (el._on !== on) { el._on = on; el.style.display = on ? '' : 'none'; } }; // dời bằng translate, không bắt trình duyệt dàn trang lại
+  for (const id in tagEls) { const p = S.headScreen(id), el = tagEls[id]; if (hideAll || !p || p.x < -5 || p.x > 105 || p.y < 0 || (fb0 && p.x > fb0.x - 6 && p.x < fb0.x + fb0.w + 6 && p.y > fb0.y - 2 && p.y < fb0.y + fb0.h + 4)) { vis(el, false); continue; } vis(el, true); put(el, p.x, p.y); }
+  for (const id in bubbles) { const el = bubbles[id].el; const isMe = id === V.me && !S.walking; el.classList.toggle('me', isMe); if (isMe) { vis(el, true); if (el._at) { el._at = ''; el.style.translate = ''; } continue; } const p = S.headScreen(id); if (!p) { vis(el, false); continue; } vis(el, true); put(el, Math.max(12, Math.min(88, p.x)), Math.max(16, p.y)); }
   const fc = $('fcam');
-  if (fb0) { fc.classList.remove('hide'); Object.assign(fc.style, { left: fb0.x + '%', top: fb0.y + '%', width: fb0.w + '%', height: fb0.h + '%' }); fc.firstChild.textContent = nameOf(fb0.id); }
+  if (fb0) { fc.classList.remove('hide'); const k = [fb0.id, fb0.x, fb0.y, fb0.w, fb0.h].join(); if (fc._k !== k) { fc._k = k; Object.assign(fc.style, { left: fb0.x + '%', top: fb0.y + '%', width: fb0.w + '%', height: fb0.h + '%' }); fc.firstChild.textContent = nameOf(fb0.id); } }
   else fc.classList.add('hide');
 }
 
@@ -7549,7 +7811,7 @@ function applyState(st) {
     const L = []; seats.forEach((s, i) => { L[loc(i)] = s.id; });
     S.setCast(L, st.x, V.me); S.setDealerSeat(loc(DS)); V.nearKey = null;
     V.shown = new Array(16).fill(0); V.rev = []; V.q = Promise.resolve(); V.round = st.r; V.puppetOn = {};
-    if (!V.introDone) { V.introDone = true; const greet = V.me ? pick([`Ơ ${nameOf(V.me)} tới rồi! Vào ngồi chiếu chơi vài ván đi.`, `${nameOf(V.me)} vô đây, chỗ trống chờ nãy giờ nè!`, `Vào đi ${nameOf(V.me)}, bánh với nước có sẵn trên chiếu.`]) : 'Vào xem thì cứ tự nhiên nha!'; const run = () => { $('stage').classList.remove('loading'); if (!V.inGame) return; $('skip').classList.toggle('on', mySeat >= 0); S.playIntro(V.me, DEALER, () => { if (V.me !== DEALER) say(DEALER, greet, 3200); }).then(() => $('skip').classList.remove('on')); }; if (S.humansReady) { $('stage').classList.add('loading'); S.humansReady.then(run); } else run(); }
+    if (!V.introDone) { V.introDone = true; const greet = V.me ? pick([`Ơ ${nameOf(V.me)} tới rồi! Vào ngồi chiếu chơi vài ván đi.`, `${nameOf(V.me)} vô đây, chỗ trống chờ nãy giờ nè!`, `Vào đi ${nameOf(V.me)}, bánh với nước có sẵn trên chiếu.`]) : 'Vào xem thì cứ tự nhiên nha!'; const run = () => { $('stage').classList.remove('loading'); if (!V.inGame) return; $('skip').classList.toggle('on', mySeat >= 0); S.playIntro(V.me, DEALER, () => { if (V.me !== DEALER) say(DEALER, greet, 3200); }).then(() => $('skip').classList.remove('on')); }; if (S.humansReady) { $('stage').classList.add('loading'); S.humansReady.then(() => Promise.race([S.sceneReady, sleep(8000)])).then(run); } else run(); }
   }
   if (fresh) { V.lastEv = st.ev.length ? st.ev[st.ev.length - 1][0] : 0; V.lastCh = st.ch.length ? st.ch[st.ch.length - 1][0] - Math.min(6, st.ch.length) : 0; }
   if (st.r !== V.round) { V.round = st.r; V.shown = new Array(16).fill(0); V.rev = []; V.seen = []; V.pending = 0; $('betIn').value = 0; Q(() => S.clearCards()); Q(() => { for (let i = 0; i < 16; i++) S.setBet(i, 0, true); S.refillCakes(); }); }
@@ -7566,6 +7828,7 @@ function applyState(st) {
   // chat
   for (const c of st.ch) if (c[0] > V.lastCh) { V.lastCh = c[0]; addChat(c[1], c[2]); }
   V.st = st; V.seats = seats;
+  S.setTurn((st.ph === 'turn' || st.ph === 'dealer') && st.tu >= 0 ? loc(st.tu) : -1);
   updateTags(); renderUI();
 }
 function handleEv(e, seats) {
@@ -7623,17 +7886,26 @@ function renderUI() {
   $('roundInfo').textContent = `Ván ${st.r} · chủ sòng ${nameOf(DEALER)}${NET.claims()[DEALER] ? '' : ''}`;
 }
 function tickCountdown() {
-  const st = V.st; if (!st || !st.dl) { $('cd').textContent = ''; return; }
-  const left = Math.max(0, Math.ceil((st.dl - (Date.now() - V.offset)) / 1000)); $('cd').textContent = left ? left + ' giây' : '';
+  const st = V.st; if (!st || !st.dl) { if ($('cd').textContent) $('cd').textContent = ''; return; }
+  const left = Math.max(0, Math.ceil((st.dl - (Date.now() - V.offset)) / 1000)); const tx = left ? left + ' giây' : ''; if ($('cd').textContent !== tx) { $('cd').textContent = tx; $('cd').classList.toggle('hurry', left > 0 && left <= 5 && ['bet', 'turn', 'dealer'].includes(st.ph)); }
 }
-function updateHud() { if (!V.me || !V.st) return; const k = CHARS.findIndex(c => c.id === V.me); $('hudMoney').textContent = fmt(V.st.w[k] * 1000); }
+function updateHud() { if (!V.me || !V.st) return; const k = CHARS.findIndex(c => c.id === V.me); rollMoney(V.st.w[k] * 1000); }
+const CALM_UI = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+let moneyAt = null, moneyWho = null, moneyRun = 0;
+function rollMoney(v) { // tiền chạy số, thắng thua hiện con số bay lên
+  const el = $('hudMoney'), from = moneyAt; if (from === v && moneyWho === V.me) return;
+  const same = moneyWho === V.me && from != null; moneyWho = V.me; moneyAt = v; const run = ++moneyRun;
+  if (!same || CALM_UI) { el.textContent = fmt(v); return; }
+  const d = document.createElement('div'); d.className = 'gain ' + (v > from ? 'up' : 'down'); d.textContent = (v > from ? '+' : '') + fmt(v - from); $('hud').appendChild(d); setTimeout(() => d.remove(), 1700);
+  const t0 = performance.now(); (function step(now) { if (run !== moneyRun) return; const k = Math.min(1, Math.max(0, (now - t0) / 700)); el.textContent = fmt(Math.round((from + (v - from) * (1 - (1 - k) ** 3)) / 1000) * 1000); if (k < 1) requestAnimationFrame(step); })(t0);
+}
 function renderHand() {
-  const me = mySeatData(); if (!me || !me.cards.length) { $('hand').innerHTML = ''; return; }
+  const me = mySeatData(); if (!me || !me.cards.length) { if ($('hand').dataset.h) { $('hand').innerHTML = ''; $('hand').dataset.h = ''; } renderHand.n = 0; return; }
   const cs = me.cards, k = XD.kind(cs, mySeat === DS), lab = XD.label(cs, mySeat === DS);
   let hint = '';
   if ((me.f & 4) && myTurn() && cs.length < 5 && XD.total(cs) <= 21) hint = `<div class="hint">Ăn bánh xong tỉnh hẳn: kéo thêm thì khả năng quắc khoảng ${Math.round(XD.bustChance(cs, V.seen.concat(cs)) * 100)}%</div>`;
   const html = `${hint}<div class="cards">${cs.map(c => `<div class="pc ${XD.red(c) ? 'r' : ''}"><span>${c.r}<i>${c.s}</i></span><em>${c.s}</em><span class="br">${c.r}<i>${c.s}</i></span></div>`).join('')}</div><div class="sum">Bài bạn: ${lab}</div>`;
-  if ($('hand').dataset.h !== html) { $('hand').innerHTML = html; $('hand').dataset.h = html; }
+  if ($('hand').dataset.h !== html) { const had = renderHand.n || 0; $('hand').innerHTML = html; $('hand').dataset.h = html; $('hand').querySelectorAll('.pc').forEach((el, i) => { if (i < had) el.style.animation = 'none'; else el.style.animationDelay = (i - had) * 0.08 + 's'; }); renderHand.n = cs.length; } // chỉ lá mới rút mới bay vào
 }
 
 /* ---------- thao tác của mình: gửi lên máy chủ phòng ---------- */
@@ -7733,7 +8005,7 @@ NET.sub(onNet);
 renderSelect();
 
 /* ---------- ghế: lại gần thì hiện nút Ngồi ---------- */
-const chairBtn = document.createElement('button'); chairBtn.id = 'chairBtn'; chairBtn.className = 'btn chair-btn'; document.body.appendChild(chairBtn);
+const chairBtn = document.createElement('button'); chairBtn.id = 'chairBtn'; chairBtn.className = 'btn chair-btn'; chairBtn.style.display = 'none'; document.body.appendChild(chairBtn);
 let chairState = '';
 function chairUI() {
   const st = !S || !S.walking || !S.nearChair ? '' : S.onChair ? 'up' : S.nearChair() >= 0 ? 'sit' : '';
